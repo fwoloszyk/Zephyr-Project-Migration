@@ -1,0 +1,14 @@
+{
+  "jira_url": "https://your-domain.atlassian.net",
+  "email": "your-email@example.com",
+  "api_token": "YOUR_JIRA_API_TOKEN",
+  "zephyr_bearer_token": "YOUR_ZEPHYR_BEARER_TOKEN",
+  "source_project": "SOURCE_PROJECT_KEY",
+  "target_project": "TARGET_PROJECT_KEY",
+  "specific_test_cases": [],
+  "filter_labels": [],
+  "filter_components": [],
+  "filter_name_contains": "",
+  "_comment": "Leave specific_test_cases empty [] to migrate all test cases, or specify keys like ['PROJ-123', 'PROJ-456']",
+  "_filter_comment": "Use filter_labels to filter by labels (e.g., ['automation', 'regression']), filter_components for components (e.g., ['Login', 'Dashboard']), and filter_name_contains for partial name matching (case-insensitive). Filters are applied with OR logic within each type and AND logic between types."
+}

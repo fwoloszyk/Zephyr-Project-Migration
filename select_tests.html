@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zephyr Test Case Selection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #172B4D;
+            margin-bottom: 10px;
+        }
+
+        .project-info {
+            background: #F4F5F7;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .project-info p {
+            margin: 5px 0;
+            color: #5E6C84;
+        }
+
+        .project-info strong {
+            color: #172B4D;
+        }
+
+        .filters {
+            background: #F9FAFB;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #DFE1E6;
+        }
+
+        .filters h3 {
+            color: #172B4D;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            color: #5E6C84;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .filter-group select {
+            padding: 8px;
+            border: 2px solid #DFE1E6;
+            border-radius: 5px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .filter-group select:focus {
+            outline: none;
+            border-color: #0052CC;
+        }
+
+        .filter-group select[multiple] {
+            min-height: 100px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #DFE1E6;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #0052CC;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #0052CC;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0747A6;
+        }
+
+        .btn-secondary {
+            background: #F4F5F7;
+            color: #172B4D;
+        }
+
+        .btn-secondary:hover {
+            background: #DFE1E6;
+        }
+
+        .btn-success {
+            background: #00875A;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #006644;
+        }
+
+        .selection-summary {
+            background: #E6FCFF;
+            border-left: 4px solid #00B8D9;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border-radius: 3px;
+        }
+
+        .selection-summary strong {
+            color: #00758F;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #F4F5F7;
+            color: #172B4D;
+            font-weight: 600;
+            text-align: left;
+            padding: 12px;
+            border-bottom: 2px solid #DFE1E6;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #F4F5F7;
+        }
+
+        tr:hover {
+            background: #F9FAFB;
+        }
+
+        .checkbox-cell {
+            width: 40px;
+            text-align: center;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .key-cell {
+            width: 120px;
+            font-weight: 600;
+        }
+
+        .key-link {
+            color: #0052CC;
+            text-decoration: none;
+        }
+
+        .key-link:hover {
+            text-decoration: underline;
+        }
+
+        .summary-cell {
+            max-width: 400px;
+        }
+
+        .status-cell, .priority-cell {
+            width: 100px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            margin: 2px;
+        }
+
+        .badge-label {
+            background: #DFE1E6;
+            color: #42526E;
+        }
+
+        .badge-component {
+            background: #DEEBFF;
+            color: #0052CC;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #5E6C84;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #5E6C84;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #00875A;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .notification.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.loading {
+            background: #0052CC;
+        }
+
+        .notification.loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        .migration-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .migration-modal.show {
+            display: flex;
+        }
+
+        .migration-modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .migration-modal-content h2 {
+            color: #172B4D;
+            margin-bottom: 20px;
+        }
+
+        .migration-progress {
+            margin: 20px 0;
+        }
+
+        .migration-result {
+            background: #F4F5F7;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .migration-result.success {
+            background: #E3FCEF;
+            border-left: 4px solid #00875A;
+        }
+
+        .migration-result.error {
+            background: #FFEBE6;
+            border-left: 4px solid #DE350B;
+        }
+
+        .badge-migrated {
+            background: #00875A;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .confirm-dialog {
+            background: #FFF3CD;
+            border: 2px solid #FFC107;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .confirm-dialog h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .confirm-dialog p {
+            color: #856404;
+            margin: 5px 0;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Zephyr Test Case Selection</h1>
+
+        <div class="project-info" id="projectInfo">
+            <p><strong>Source Project:</strong> <span id="sourceProject">Loading...</span></p>
+            <p>
+                <strong>Target Project:</strong>
+                <input type="text" id="targetProjectInput" style="padding: 5px 10px; border: 2px solid #DFE1E6; border-radius: 3px; font-size: 14px; margin-left: 10px; width: 150px;" placeholder="Enter project key">
+            </p>
+            <p><strong>Total Test Cases:</strong> <span id="totalCount">0</span></p>
+        </div>
+
+        <div class="filters">
+            <h3>Filters</h3>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Summary Contains</label>
+                    <input type="text" id="summaryFilter" placeholder="Filter by summary text..." style="padding: 8px; border: 2px solid #DFE1E6; border-radius: 5px; font-size: 14px;">
+                </div>
+                <div class="filter-group">
+                    <label>Labels</label>
+                    <select id="labelFilter" multiple>
+                        <option value="">All Labels</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Components</label>
+                    <select id="componentFilter" multiple>
+                        <option value="">All Components</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Priority</label>
+                    <select id="priorityFilter" multiple>
+                        <option value="">All Priorities</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn-secondary" onclick="clearFilters()">Clear All Filters</button>
+                <span style="color: #5E6C84; font-size: 13px; margin-left: 10px;">
+                    Showing <strong id="filteredCount">0</strong> of <strong id="totalCountDisplay">0</strong> test cases
+                </span>
+            </div>
+        </div>
+
+        <div class="selection-summary">
+            <strong id="selectedCount">0</strong> test cases selected
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search by key, summary, labels, or components..." />
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="selectAll()">Select All</button>
+                <button class="btn-secondary" onclick="deselectAll()">Deselect All</button>
+                <button class="btn-secondary" onclick="saveSelection()">Download Selection</button>
+                <button class="btn-success" onclick="migrateNow()">Migrate Now</button>
+            </div>
+        </div>
+
+        <div id="tableContainer">
+            <div class="loading">Loading test cases...</div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <div class="migration-modal" id="migrationModal">
+        <div class="migration-modal-content">
+            <h2>Migration Progress</h2>
+            <div id="migrationProgress"></div>
+            <div style="margin-top: 20px; text-align: right;">
+                <button class="btn-secondary" onclick="closeMigrationModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allTestCases = [];
+        let filteredTestCases = [];
+        let migrationMap = {};
+
+        // Load migration map to track already migrated tests
+        async function loadMigrationMap() {
+            try {
+                const response = await fetch('migration_map.json');
+                if (response.ok) {
+                    migrationMap = await response.json();
+                    console.log(`Loaded ${Object.keys(migrationMap).length} previously migrated test cases`);
+                }
+            } catch (error) {
+                console.log('No existing migration map found');
+            }
+        }
+
+        // Load test cases from JSON
+        async function loadTestCases() {
+            // Load migration map first
+            await loadMigrationMap();
+            try {
+                const response = await fetch('test_cases_list.json');
+                const data = await response.json();
+
+                document.getElementById('sourceProject').textContent = data.source_project;
+                document.getElementById('targetProjectInput').value = data.target_project;
+                document.getElementById('totalCount').textContent = data.total_count;
+                document.getElementById('totalCountDisplay').textContent = data.total_count;
+
+                allTestCases = data.test_cases;
+                filteredTestCases = allTestCases;
+
+                populateFilters();
+                renderTable();
+            } catch (error) {
+                document.getElementById('tableContainer').innerHTML =
+                    '<div class="no-results">Error loading test cases. Make sure test_cases_list.json exists.</div>';
+                console.error('Error loading test cases:', error);
+            }
+        }
+
+        // Populate filter dropdowns with unique values
+        function populateFilters() {
+            // Collect unique values
+            const labels = new Set();
+            const components = new Set();
+            const priorities = new Set();
+
+            allTestCases.forEach(tc => {
+                tc.labels.forEach(label => labels.add(label));
+                tc.components.forEach(comp => comp && components.add(comp.trim()));
+                if (tc.priority) priorities.add(tc.priority);
+            });
+
+            // Populate label filter
+            const labelFilter = document.getElementById('labelFilter');
+            Array.from(labels).sort().forEach(label => {
+                const option = document.createElement('option');
+                option.value = label;
+                option.textContent = label;
+                labelFilter.appendChild(option);
+            });
+
+            // Populate component filter
+            const componentFilter = document.getElementById('componentFilter');
+            Array.from(components).sort().forEach(comp => {
+                const option = document.createElement('option');
+                option.value = comp;
+                option.textContent = comp;
+                componentFilter.appendChild(option);
+            });
+
+            // Populate priority filter
+            const priorityFilter = document.getElementById('priorityFilter');
+            Array.from(priorities).sort().forEach(priority => {
+                const option = document.createElement('option');
+                option.value = priority;
+                option.textContent = priority;
+                priorityFilter.appendChild(option);
+            });
+        }
+
+        // Render the table
+        function renderTable() {
+            document.getElementById('filteredCount').textContent = filteredTestCases.length;
+
+            if (filteredTestCases.length === 0) {
+                document.getElementById('tableContainer').innerHTML =
+                    '<div class="no-results">No test cases found matching your filters.</div>';
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="checkbox-cell">
+                                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" />
+                            </th>
+                            <th class="key-cell">Key</th>
+                            <th class="summary-cell">Summary</th>
+                            <th class="status-cell">Status</th>
+                            <th class="priority-cell">Priority</th>
+                            <th>Labels</th>
+                            <th>Components</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            filteredTestCases.forEach(tc => {
+                const isMigrated = migrationMap[tc.key];
+                const migratedBadge = isMigrated ? `<span class="badge-migrated" title="Already migrated to ${isMigrated}">MIGRATED</span>` : '';
+                html += `
+                    <tr>
+                        <td class="checkbox-cell">
+                            <input type="checkbox" class="test-checkbox" data-key="${tc.key}" onchange="updateSelectionCount()" />
+                        </td>
+                        <td class="key-cell">
+                            <a href="${tc.url}" target="_blank" class="key-link">${tc.key}</a>${migratedBadge}
+                        </td>
+                        <td class="summary-cell">${escapeHtml(tc.summary)}</td>
+                        <td class="status-cell">
+                            <span class="status-badge">${escapeHtml(tc.status)}</span>
+                        </td>
+                        <td class="priority-cell">${escapeHtml(tc.priority)}</td>
+                        <td>
+                            ${tc.labels.map(label =>
+                                `<span class="badge badge-label">${escapeHtml(label)}</span>`
+                            ).join('')}
+                        </td>
+                        <td>
+                            ${tc.components.map(comp =>
+                                `<span class="badge badge-component">${escapeHtml(comp)}</span>`
+                            ).join('')}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('tableContainer').innerHTML = html;
+            updateSelectionCount();
+        }
+
+        // Apply all filters
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const summaryFilter = document.getElementById('summaryFilter').value.toLowerCase();
+            const selectedLabels = Array.from(document.getElementById('labelFilter').selectedOptions).map(o => o.value).filter(v => v);
+            const selectedComponents = Array.from(document.getElementById('componentFilter').selectedOptions).map(o => o.value).filter(v => v);
+            const selectedPriorities = Array.from(document.getElementById('priorityFilter').selectedOptions).map(o => o.value).filter(v => v);
+
+            filteredTestCases = allTestCases.filter(tc => {
+                // Search filter
+                if (searchTerm) {
+                    const matchesSearch = tc.key.toLowerCase().includes(searchTerm) ||
+                                        tc.summary.toLowerCase().includes(searchTerm) ||
+                                        tc.labels.some(label => label.toLowerCase().includes(searchTerm)) ||
+                                        tc.components.some(comp => comp.toLowerCase().includes(searchTerm));
+                    if (!matchesSearch) return false;
+                }
+
+                // Summary filter
+                if (summaryFilter) {
+                    if (!tc.summary.toLowerCase().includes(summaryFilter)) return false;
+                }
+
+                // Label filter (OR logic - match any selected label)
+                if (selectedLabels.length > 0) {
+                    const hasLabel = tc.labels.some(label => selectedLabels.includes(label));
+                    if (!hasLabel) return false;
+                }
+
+                // Component filter (OR logic - match any selected component)
+                if (selectedComponents.length > 0) {
+                    const hasComponent = tc.components.some(comp => selectedComponents.includes(comp.trim()));
+                    if (!hasComponent) return false;
+                }
+
+                // Priority filter
+                if (selectedPriorities.length > 0) {
+                    if (!selectedPriorities.includes(tc.priority)) return false;
+                }
+
+                return true;
+            });
+
+            document.getElementById('filteredCount').textContent = filteredTestCases.length;
+            renderTable();
+        }
+
+        // Clear all filters
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('summaryFilter').value = '';
+            document.getElementById('labelFilter').selectedIndex = -1;
+            document.getElementById('componentFilter').selectedIndex = -1;
+            document.getElementById('priorityFilter').selectedIndex = -1;
+            applyFilters();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTestCases();
+
+            // Add event listeners for all filters
+            document.getElementById('searchInput').addEventListener('input', applyFilters);
+            document.getElementById('summaryFilter').addEventListener('input', applyFilters);
+            document.getElementById('labelFilter').addEventListener('change', applyFilters);
+            document.getElementById('componentFilter').addEventListener('change', applyFilters);
+            document.getElementById('priorityFilter').addEventListener('change', applyFilters);
+        });
+
+        // Select all visible rows
+        function selectAll() {
+            document.querySelectorAll('.test-checkbox').forEach(cb => cb.checked = true);
+            updateSelectionCount();
+        }
+
+        // Deselect all rows
+        function deselectAll() {
+            document.querySelectorAll('.test-checkbox').forEach(cb => cb.checked = false);
+            updateSelectionCount();
+        }
+
+        // Toggle all based on header checkbox
+        function toggleSelectAll(checked) {
+            document.querySelectorAll('.test-checkbox').forEach(cb => cb.checked = checked);
+            updateSelectionCount();
+        }
+
+        // Update selection count
+        function updateSelectionCount() {
+            const count = document.querySelectorAll('.test-checkbox:checked').length;
+            document.getElementById('selectedCount').textContent = count;
+
+            // Update select all checkbox state
+            const allCheckboxes = document.querySelectorAll('.test-checkbox');
+            const checkedCheckboxes = document.querySelectorAll('.test-checkbox:checked');
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+
+            if (selectAllCheckbox) {
+                if (checkedCheckboxes.length === 0) {
+                    selectAllCheckbox.checked = false;
+                    selectAllCheckbox.indeterminate = false;
+                } else if (checkedCheckboxes.length === allCheckboxes.length) {
+                    selectAllCheckbox.checked = true;
+                    selectAllCheckbox.indeterminate = false;
+                } else {
+                    selectAllCheckbox.checked = false;
+                    selectAllCheckbox.indeterminate = true;
+                }
+            }
+        }
+
+        // Save selection to JSON file
+        function saveSelection() {
+            const selectedKeys = Array.from(document.querySelectorAll('.test-checkbox:checked'))
+                .map(cb => cb.dataset.key);
+
+            if (selectedKeys.length === 0) {
+                showNotification('Please select at least one test case', 'error');
+                return;
+            }
+
+            const targetProject = document.getElementById('targetProjectInput').value.trim();
+            if (!targetProject) {
+                showNotification('Please enter a target project key', 'error');
+                return;
+            }
+
+            const selectionData = {
+                selected_test_cases: selectedKeys,
+                total_selected: selectedKeys.length,
+                source_project: document.getElementById('sourceProject').textContent,
+                target_project: targetProject
+            };
+
+            // Create a downloadable JSON file
+            const dataStr = JSON.stringify(selectionData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'selected_test_cases.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showNotification(`Saved ${selectedKeys.length} test cases to selected_test_cases.json`);
+        }
+
+        // Migrate selected test cases now
+        async function migrateNow() {
+            const selectedKeys = Array.from(document.querySelectorAll('.test-checkbox:checked'))
+                .map(cb => cb.dataset.key);
+
+            if (selectedKeys.length === 0) {
+                showNotification('Please select at least one test case', 'error');
+                return;
+            }
+
+            const targetProject = document.getElementById('targetProjectInput').value.trim();
+            const sourceProject = document.getElementById('sourceProject').textContent;
+
+            if (!targetProject) {
+                showNotification('Please enter a target project key', 'error');
+                return;
+            }
+
+            // Check which tests have already been migrated
+            const alreadyMigrated = selectedKeys.filter(key => migrationMap[key]);
+            const notMigrated = selectedKeys.filter(key => !migrationMap[key]);
+
+            // Show confirmation dialog
+            const confirmHtml = `
+                <div class="confirm-dialog">
+                    <h3>⚠️ Confirm Migration</h3>
+                    <p><strong>Source Project:</strong> ${sourceProject}</p>
+                    <p><strong>Target Project:</strong> ${targetProject}</p>
+                    <p><strong>Total Selected:</strong> ${selectedKeys.length} test case(s)</p>
+                    ${notMigrated.length > 0 ? `<p><strong>New migrations:</strong> ${notMigrated.length} test case(s)</p>` : ''}
+                    ${alreadyMigrated.length > 0 ? `<p style="color: #856404;"><strong>⚠️ Already migrated:</strong> ${alreadyMigrated.length} test case(s) will be migrated again (creates duplicates!)</p>` : ''}
+                    <div class="confirm-buttons">
+                        <button class="btn-success" onclick="confirmMigration()">Yes, Continue Migration</button>
+                        <button class="btn-secondary" onclick="closeMigrationModal()">Cancel</button>
+                    </div>
+                </div>
+            `;
+
+            // Show modal with confirmation
+            document.getElementById('migrationModal').classList.add('show');
+            const progressDiv = document.getElementById('migrationProgress');
+            progressDiv.innerHTML = confirmHtml;
+        }
+
+        // Actually perform the migration after confirmation
+        async function confirmMigration() {
+            const selectedKeys = Array.from(document.querySelectorAll('.test-checkbox:checked'))
+                .map(cb => cb.dataset.key);
+
+            const targetProject = document.getElementById('targetProjectInput').value.trim();
+            const sourceProject = document.getElementById('sourceProject').textContent;
+
+            const selectionData = {
+                selected_test_cases: selectedKeys,
+                total_selected: selectedKeys.length,
+                source_project: sourceProject,
+                target_project: targetProject
+            };
+
+            const progressDiv = document.getElementById('migrationProgress');
+            progressDiv.innerHTML = '<div class="migration-progress">Saving selection...</div>';
+
+            try {
+                // Save selection first
+                const saveResponse = await fetch('/api/save_selection', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(selectionData)
+                });
+
+                if (!saveResponse.ok) {
+                    throw new Error('Failed to save selection');
+                }
+
+                progressDiv.innerHTML = `<div class="migration-progress">Starting migration of ${selectedKeys.length} test cases...</div>`;
+
+                // Trigger migration
+                const migrateResponse = await fetch('/api/migrate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await migrateResponse.json();
+
+                if (result.success) {
+                    // Update migration map with new migrations
+                    Object.assign(migrationMap, result.migration_map);
+
+                    // Re-render table to show updated migration badges
+                    renderTable();
+
+                    let html = `<div class="migration-result success">
+                        <strong>✓ Migration Complete!</strong><br>
+                        Successfully migrated ${Object.keys(result.migration_map).length} test cases to ${targetProject}
+                    </div>`;
+
+                    html += '<div style="margin-top: 15px;"><strong>Migration Map:</strong></div>';
+                    html += '<div style="max-height: 300px; overflow-y: auto; margin-top: 10px;">';
+                    for (const [oldKey, newKey] of Object.entries(result.migration_map)) {
+                        html += `<div style="padding: 5px; border-bottom: 1px solid #DFE1E6;">
+                            ${oldKey} → <a href="${document.getElementById('sourceProject').textContent !== targetProject ? 'https://tylertech.atlassian.net' : ''}/browse/${newKey}" target="_blank" style="color: #0052CC; text-decoration: none;">${newKey}</a>
+                        </div>`;
+                    }
+                    html += '</div>';
+
+                    progressDiv.innerHTML = html;
+                } else {
+                    progressDiv.innerHTML = `<div class="migration-result error">
+                        <strong>✗ Migration Failed</strong><br>
+                        ${result.error || 'Unknown error occurred'}
+                    </div>`;
+                }
+
+            } catch (error) {
+                progressDiv.innerHTML = `<div class="migration-result error">
+                    <strong>✗ Error</strong><br>
+                    ${error.message}
+                </div>`;
+            }
+        }
+
+        // Close migration modal
+        function closeMigrationModal() {
+            document.getElementById('migrationModal').classList.remove('show');
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification show';
+
+            if (type === 'error') {
+                notification.style.background = '#DE350B';
+            } else {
+                notification.style.background = '#00875A';
+            }
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
